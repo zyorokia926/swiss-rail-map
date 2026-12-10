@@ -2,7 +2,20 @@
 
 地形と鉄道路線を重ねたスイスの路線図です。
 
-- 地図・線路・地形・国境・湖：© swisstopo（swissTLMRegio、swissALTIRegio、swissBOUNDARIES3D）
-- 駅の位置：連邦交通局（BAV）の公共交通停留所データ
+https://zyorokia926.github.io/swiss-rail-map/
 
-時刻表ではありません。運行状況は SBB などの公式情報で確認してください。
+## できること
+
+- 駅をタップすると、次に出発する列車（スイス時間）が出ます
+- 右上の現在地ボタンで、いまいる場所といちばん近い駅を出します
+- 凡例の「スイストラベルパス」で、無料・割引の路線を色分けします
+- 拡大すると、ロープウェイとケーブルカーも表示します
+- 立ち寄る駅を登録すると、線路に沿った旅行ルートと高低差を出します
+
+## データの出典
+
+- 地図・線路・ロープウェイ・地形・国境・湖：© swisstopo（swissTLMRegio、swissALTIRegio、swissBOUNDARIES3D）
+- 駅の位置：連邦交通局（BAV）の公共交通停留所データ
+- 時刻：transport.opendata.ch（スイスの公開時刻表 API）
+
+スイストラベルパスの条件は2026年のものです。割引率は毎年変わるため、[公式サイト](https://www.swisstravelsystem.com/)で確認してください。運行状況は SBB などの公式情報で確認してください。
