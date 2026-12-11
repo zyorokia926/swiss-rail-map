@@ -14,11 +14,24 @@ https://zyorokia926.github.io/swiss-rail-map/
 - 峠を越えるポストバスなど15路線を、道路網に沿って表示します
 - 右上のボタンで日本語と英語を切り替えます（English available）
 - 立ち寄る駅を登録すると、線路に沿った旅行ルートと高低差を出します
+- 車窓ガイド：路線カードで、進行方向に向かって左右どちらの席に座ると山や湖が見えるかを区間ごとに出します（swisstopo swissALTIRegio の標高データ160 m 間隔から見通しを計算した目安です。トンネル・覆道は除きます）
+- 凡例をオンにすると、地図に「山と湖が見える区間」を帯で表示します
+- 山頂と駅の天気（Open-Meteo、標高で補正）：雲の上・雲の中・晴れの判定と12時間の帯、気温・体感温度・風、服装の目安を出します
+- 写真に良い時間：最寄り駅から山を見る方位と太陽の位置から、日の出（モルゲンロート）・順光の時間帯・日の入りを出します
+- 季節運行の確認：峠のバスや夏だけの登山鉄道に、今日の便があるかを調べます（transport.opendata.ch）。運休中の路線は地図で点線にします
+- 高山病の目安：標高2,500 m以上の駅・山・旅行ルートで注意を出します
+- 3D プレビュー：路線や旅行ルートを、swisstopo の航空写真と Mapterhorn の地形で空から見られます（MapLibre GL JS）
+- 1日の列車の動きを早送りで再生します。スイスの公式時刻表（GTFS、2026年12月9日・水曜日）から約7,600本の列車を地図上に出します
+- 主な観光路線に日本語の解説を付けています
 
 ## データの出典
 
 - 地図・線路・道路・ロープウェイ・地形・国境・湖：© swisstopo（swissTLMRegio、swissALTIRegio、swissBOUNDARIES3D）
 - 駅とバス停の位置：連邦交通局（BAV）の公共交通停留所データ
 - 時刻：transport.opendata.ch（スイスの公開時刻表 API）
+- 車窓ガイドの見通し計算：© swisstopo（swissALTIRegio）
+- 3D プレビュー：© swisstopo（SWISSIMAGE 航空写真、地図 pixelkarte）、地形は Mapterhorn（[出典表示](https://mapterhorn.com/attribution)）、表示は MapLibre GL JS（BSD-3）
+- 天気：Open-Meteo（CC BY 4.0）
+- 早送り再生の時刻表：opentransportdata.swiss の GTFS（2026年）。データ（timelapse.json）は再生するときに読み込みます
 
 スイストラベルパスの条件は2026年のものです。割引率は毎年変わるため、[公式サイト](https://www.swisstravelsystem.com/)で確認してください。運行状況は SBB などの公式情報で確認してください。
