@@ -1,0 +1,16 @@
+{
+  "name": "スイス鉄道マップ",
+  "short_name": "スイス鉄道",
+  "description": "スイスの地形と鉄道路線を重ねた地図。乗り換え検索、パスの計算、運行情報つき。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2D327D",
+  "lang": "ja",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
