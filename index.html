@@ -445,6 +445,120 @@ button{font:inherit;color:inherit}
   .pulse{animation:none}
   #detail,.ln,#toast{transition:none}
 }
+/* =========================================================
+   v6: 見た目の手直し
+   ねらい: 量産品っぽい「丸いカードと丸いボタン」をやめ、
+   スイスの駅名標（紺地に白の細い縁取り）と、紙の地形図の凡例に寄せる。
+   角の丸みは 4px と 3px の2種類だけ。選択中の印はスイス国旗の赤。
+   ========================================================= */
+:root{
+  --r:4px; --r-s:3px;
+  --pick:#D52B1E;              /* 選択中の印（タブの下線など） */
+  --ground:#D8DCD4;
+  --land:#FCFCFA;
+  --rule:#D2D6CF;
+  --shadow:0 1px 1px rgba(20,28,36,.08),0 4px 14px rgba(20,28,36,.11);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --pick:#FF5A4E; --ground:#121618; --land:#1C2125; --rule:#353D44;
+    --shadow:0 1px 1px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.4); }
+}
+::selection{background:color-mix(in srgb,var(--sign) 22%,transparent)}
+#cardBody,#routeBody,#suggestions{scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+
+/* 数字は桁をそろえる（時刻・距離・標高） */
+.deps .tm,.vrows .km,.stop-list .km,.facts .num,#routeStats b,#tlClock,.wx .tmp,.wx .hrs,#scaleBar{font-variant-numeric:tabular-nums}
+
+/* ---------- ヘッダー ---------- */
+#bar{padding:8px 14px 0;padding-top:max(8px,env(safe-area-inset-top))}
+#title{font-size:16px;letter-spacing:.05em;gap:0}
+#title .long{font-size:12px!important;letter-spacing:.02em;margin-left:10px;padding-left:10px;border-left:1px solid var(--rule)}
+#searchInput{height:38px;border-radius:var(--r);border:1px solid var(--rule);background:var(--surface)}
+#searchInput:hover{border-color:var(--ink-3)}
+#searchInput:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--sign) 18%,transparent)}
+#suggestions{border-radius:var(--r);padding:3px}
+.sugg{border-radius:var(--r-s)}
+#langToggle,#routeToggle{height:38px;border-radius:var(--r);border-width:1px}
+#routeToggle[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+#routeCount{border-radius:var(--r-s);background:var(--pick);height:20px;min-width:20px}
+
+/* 地域: 丸いボタンを並べず、時刻表の索引のようなタブにする */
+#regions{gap:0;padding:4px 0 0;margin:0 -4px}
+.chip{height:34px;padding:0 11px;border:0;border-radius:0;background:none;color:var(--ink-2);font-size:13px;position:relative}
+.chip::after{content:"";position:absolute;left:11px;right:11px;bottom:0;height:3px;background:transparent;transition:background-color .15s}
+.chip:hover{color:var(--ink);background:none}
+.chip:hover::after{background:var(--rule)}
+.chip[aria-pressed="true"]{background:none;color:var(--ink);font-weight:700}
+.chip[aria-pressed="true"]::after{background:var(--pick)}
+
+/* ---------- 浮かぶパネル（凡例・ズーム） ---------- */
+.panel{border-radius:var(--r)}
+#legend{width:236px}
+#legend summary{font-size:12.5px;padding:9px 12px;letter-spacing:.04em}
+#legend[open] summary{border-bottom:1px solid var(--rule)}
+#legendBody{padding:2px 6px 8px}
+.lg-group{font-size:11px;font-weight:700;color:var(--ink-2);padding:10px 8px 3px;letter-spacing:.06em}
+.lg{border-radius:var(--r-s);padding:4px 8px}
+.lg .tick{border-radius:2px;width:15px;height:15px}
+#zoomCtrl{border-radius:var(--r)}
+#zoomCtrl button{width:38px;height:38px}
+#zoomCtrl button:active{background:var(--rule)}
+#attrib{border-radius:var(--r-s)}
+#tooltip{border-radius:var(--r-s)}
+#toast{border-radius:var(--r);padding:8px 14px}
+#loadNote{border-radius:var(--r)}
+
+/* ---------- 駅カード: 見出しを駅名標にする ---------- */
+#card{border-radius:var(--r)}
+#cardHead{margin:8px 8px 0;border-radius:var(--r-s);padding:13px 44px 13px 17px;
+  outline:1.5px solid rgba(255,255,255,.92);outline-offset:-5px}
+#cardHead.line{padding-left:17px;padding-bottom:19px}
+#cardHead .bar{left:5px;right:5px;top:auto;bottom:5px;width:auto;height:5px;border-radius:0 0 1px 1px}
+#cardName{font-size:21px;letter-spacing:.01em}
+#cardClose{right:9px;top:9px;width:30px;height:30px;border-radius:var(--r-s);background:none}
+#cardClose:hover{background:rgba(255,255,255,.16)}
+#cardBody{padding:12px 16px 14px}
+.sec h4{font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:.03em}
+.line-btn{border-radius:var(--r-s)}
+.pills{gap:5px}
+.pill{border-radius:var(--r-s);border-width:1px;padding:3px 9px}
+.badge{border-radius:var(--r-s)}
+.btn{height:36px;border-radius:var(--r);border-width:1px}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn.primary:hover{filter:none;background:color-mix(in srgb,var(--ink) 86%,var(--surface))}
+.btn:active{transform:translateY(1px)}
+.deps .cat span{border-radius:2px}
+
+/* 新しい部品（v4）も同じ角に */
+.seg{border-radius:var(--r);border-width:1px}
+.seat,.wx{border-radius:var(--r)}
+.wx .strip i{border-radius:1px}
+.alt-warn{border-radius:var(--r);border-width:1px}
+.svc,.side,.pass-tag{border-radius:2px}
+
+/* ---------- 旅行ルート ---------- */
+#routePanel{border-radius:var(--r)}
+#routeClose,.rt .ops button{border-radius:var(--r-s)}
+/* 数字の箱を3つ並べず、罫線で区切った1行にする */
+#routeStats{gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+#routeStats div{background:none;border-radius:0;padding:8px 10px 7px}
+#routeStats div+div{border-left:1px solid var(--rule)}
+
+/* ---------- 早送りのバー・3D ---------- */
+#tlBar{border-radius:var(--r);border-width:1px;box-shadow:var(--shadow)}
+#tlBar button{border-radius:var(--r-s);border-width:1px}
+#flyBar button{border-radius:var(--r);backdrop-filter:none;background:rgba(20,24,30,.86)}
+#flyProg,#flyProg i{border-radius:1px}
+
+@media (max-width:720px){
+  #bar{padding:6px 10px 0}
+  #card,#routePanel{border-radius:8px 8px 0 0}
+  #cardHead{margin:6px 6px 0}
+}
+@media (prefers-reduced-motion: reduce){
+  .chip::after{transition:none}
+  .btn:active{transform:none}
+}
 </style>
 </head>
 <body>
@@ -452,8 +566,7 @@ button{font:inherit;color:inherit}
   <header id="bar">
     <div id="barTop">
       <h1 id="title">
-        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="var(--c-main)"/><path d="M4 15.5 9 8l3.2 4.2L14.5 9 18 15.5Z" fill="#fff"/></svg>
-        <span class="main">スイス鉄道マップ</span><span class="long" style="font-weight:400;color:var(--ink-3);font-size:13px">地形と路線</span>
+                <span class="main">スイス鉄道マップ</span><span class="long" style="font-weight:400;color:var(--ink-3);font-size:13px">地形と路線</span>
       </h1>
       <div id="searchWrap" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="suggestions">
         <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
