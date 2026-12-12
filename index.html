@@ -63,7 +63,9 @@
   }
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--ground);color:var(--ink)}
+html,body{margin:0;height:100%;background:var(--ground);color:var(--ink);overscroll-behavior:none}
+button,a,input,select,label,.lg,#legend,#card,#tlBar,#flyBar{touch-action:manipulation}
+#cardBody,#legendBody{overscroll-behavior:contain}
 body{font-family:var(--font-ui);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
@@ -1061,10 +1063,19 @@ function hitTest(clientX, clientY){
 const pointers = new Map();
 let gesture = null, velSamples = [], inertiaId = 0;
 function cancelInertia(){ if(inertiaId){ cancelAnimationFrame(inertiaId); inertiaId = 0; } }
+let lastPointerType = 'mouse', lastTap = null;
+const TAP_MOVE = () => lastPointerType === 'mouse' ? 5 : 12;   // 指は少し動いてもタップとみなす
+function resetPointers(){ pointers.clear(); gesture = null; svg.classList.remove('dragging'); }
 svg.addEventListener('pointerdown', e => {
   if(e.button !== 0 && e.pointerType === 'mouse') return;
+  lastPointerType = e.pointerType;
+  // 最初の指が触れたときは、取りこぼした古い指の記録を捨てる
+  if(e.isPrimary) resetPointers();
+  if(pointers.size >= 2) return;   // 3本目以降の指は使わない
   cancelInertia(); stopTween();
   pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  // 指が地図の外へ出ても、離したことを必ず受け取る
+  try { svg.setPointerCapture(e.pointerId); } catch(_){}
   if(pointers.size === 1){
     gesture = {mode:'pan', sx:e.clientX, sy:e.clientY, lx:e.clientX, ly:e.clientY, moved:false, id:e.pointerId};
     velSamples = [];
@@ -1082,7 +1093,7 @@ svg.addEventListener('pointermove', e => {
   if(!gesture) return;
   if(gesture.mode === 'pan'){
     const dx = e.clientX - gesture.lx, dy = e.clientY - gesture.ly;
-    if(!gesture.moved && Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) > 5){
+    if(!gesture.moved && Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) > TAP_MOVE()){
       gesture.moved = true; svg.classList.add('dragging'); hideTooltip();
       try { svg.setPointerCapture(e.pointerId); } catch(_){}
     }
@@ -1106,7 +1117,18 @@ function endPointer(e){
   pointers.delete(e.pointerId);
   svg.classList.remove('dragging');
   if(!gesture) return;
-  if(gesture.mode === 'pan' && e.type === 'pointerup' && !gesture.moved){ onTap(e.clientX, e.clientY); gesture = null; return; }
+  if(gesture.mode === 'pan' && e.type === 'pointerup' && !gesture.moved){
+    gesture = null;
+    if(e.pointerType !== 'mouse'){
+      const now = performance.now();
+      if(lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 36){
+        lastTap = null; const rect = svg.getBoundingClientRect();
+        zoomAround(e.clientX - rect.left, e.clientY - rect.top, 2, true); return;
+      }
+      lastTap = {t: now, x: e.clientX, y: e.clientY};
+    }
+    onTap(e.clientX, e.clientY); return;
+  }
   if(gesture.mode === 'pan' && gesture.moved){ startInertia(); gesture = null; return; }
   if(gesture.mode === 'pinch'){
     if(pointers.size === 1){ const [id, p] = [...pointers.entries()][0]; gesture = {mode:'pan', sx:p.x, sy:p.y, lx:p.x, ly:p.y, moved:true, id}; velSamples = []; }
@@ -1115,6 +1137,14 @@ function endPointer(e){
 }
 svg.addEventListener('pointerup', endPointer);
 svg.addEventListener('pointercancel', endPointer);
+// 取り込みが外れたとき（ブラウザの操作に奪われたときなど）も、指を離したことにする
+svg.addEventListener('lostpointercapture', e => { if(pointers.has(e.pointerId)) endPointer({pointerId:e.pointerId, type:'pointercancel', clientX:e.clientX, clientY:e.clientY, pointerType:e.pointerType}); });
+// アプリの切り替えや画面の回転のあとに、指の記録を残さない
+window.addEventListener('blur', resetPointers);
+document.addEventListener('visibilitychange', () => { if(document.hidden) resetPointers(); });
+window.addEventListener('orientationchange', resetPointers);
+// iPhone：地図以外の場所でピンチしても、ページ全体を拡大しない
+['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault(), {passive:false}));
 svg.addEventListener('pointerleave', e => { if(e.pointerType === 'mouse' && !pointers.size) { hideTooltip(); setHover(null); } });
 function startInertia(){
   const now = performance.now();
@@ -1141,6 +1171,7 @@ svg.addEventListener('wheel', e => {
 }, {passive:false});
 svg.addEventListener('dblclick', e => {
   e.preventDefault();
+  if(lastPointerType !== 'mouse') return;   // スマホのダブルタップは上で処理する
   const rect = svg.getBoundingClientRect();
   zoomAround(e.clientX - rect.left, e.clientY - rect.top, e.shiftKey ? .5 : 2, true);
 });
