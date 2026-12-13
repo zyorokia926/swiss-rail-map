@@ -4,11 +4,11 @@
    - 同じサイトの小さなファイル（timelapse.json、アイコン、manifest）：保存した版をすぐ出し、裏で新しくする
    - 地図の画像（swisstopo）・文字（Google Fonts）・3D の部品（unpkg）：一度見たものは保存して使う（上限あり）
    - 時刻表・天気などの API：保存しない（古い発車時刻を出さないため）。ページの側で「電波がありません」と出す
-   20261213081940 は build.sh が組み立ての日時に置き換える（中身が変わるたびに古い保存を消すため）
+   20261213232826 は build.sh が組み立ての日時に置き換える（中身が変わるたびに古い保存を消すため）
    ===================================================================== */
-const VER = '20261213081940';
+const VER = '20261213232826';
 const CORE = 'srm-core-' + VER, MAPS = 'srm-maps-v1', LIBS = 'srm-libs-v1';
-const MAP_MAX = 600;   // 地図の画像は最大 600 枚まで（古いものから消す）
+const MAP_MAX = 1500;  // 地図の画像は最大 1500 枚まで（古いものから消す。3D は1回で数百枚使う）
 const CORE_FILES = ['./', 'index.html', 'timelapse.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -46,13 +46,18 @@ async function staleWhileRevalidate(req, name){
   return hit || (await net) || Response.error();
 }
 // 外のサイトのものは cors で取り直す（中身の見えない opaque の応答は保存の容量を大きく食うため）
-async function cacheFirst(req, name, max){
+// 保存は裏で行い、画像はすぐ返す（保存を待つと 3D の画像が1枚ずつ遅れる）。古いものを消すのは 20 秒に1回まで
+let trimT = 0;
+async function cacheFirst(e, req, name, max){
   const c = await caches.open(name), hit = await c.match(req.url);
   if(hit) return hit;
   let r;
   try { r = await fetch(new Request(req.url, {mode: 'cors', credentials: 'omit'})); }
   catch(_){ try { return await fetch(req); } catch(_2){ return Response.error(); } }
-  if(r.ok){ try { await c.put(req.url, r.clone()); if(max) trim(name, max); } catch(_){ /* 容量がいっぱい */ } }
+  if(r.ok){
+    const copy = r.clone();
+    e.waitUntil(c.put(req.url, copy).then(() => { if(max && Date.now() - trimT > 20000){ trimT = Date.now(); return trim(name, max); } }).catch(() => { /* 容量がいっぱい */ }));
+  }
   return r;
 }
 
@@ -62,6 +67,6 @@ self.addEventListener('fetch', e => {
   if(API.test(u.hostname)) return;                                   // 時刻表・天気は保存しない
   if(req.mode === 'navigate'){ e.respondWith(networkFirst(req)); return; }
   if(u.origin === location.origin){ e.respondWith(staleWhileRevalidate(req, CORE)); return; }
-  if(MAP_HOST.test(u.hostname)){ e.respondWith(cacheFirst(req, MAPS, MAP_MAX)); return; }
-  if(LIB_HOST.test(u.hostname)){ e.respondWith(cacheFirst(req, LIBS, 0)); return; }
+  if(MAP_HOST.test(u.hostname)){ e.respondWith(cacheFirst(e, req, MAPS, MAP_MAX)); return; }
+  if(LIB_HOST.test(u.hostname)){ e.respondWith(cacheFirst(e, req, LIBS, 0)); return; }
 });
