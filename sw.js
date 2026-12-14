@@ -4,9 +4,9 @@
    - 同じサイトの小さなファイル（timelapse.json、アイコン、manifest）：保存した版をすぐ出し、裏で新しくする
    - 地図の画像（swisstopo）・文字（Google Fonts）・3D の部品（unpkg）：一度見たものは保存して使う（上限あり）
    - 時刻表・天気などの API：保存しない（古い発車時刻を出さないため）。ページの側で「電波がありません」と出す
-   20261214071023 は build.sh が組み立ての日時に置き換える（中身が変わるたびに古い保存を消すため）
+   20261214151011 は build.sh が組み立ての日時に置き換える（中身が変わるたびに古い保存を消すため）
    ===================================================================== */
-const VER = '20261214071023';
+const VER = '20261214151011';
 const CORE = 'srm-core-' + VER, MAPS = 'srm-maps-v1', LIBS = 'srm-libs-v1';
 const MAP_MAX = 1500;  // 地図の画像は最大 1500 枚まで（古いものから消す。3D は1回で数百枚使う）
 const CORE_FILES = ['./', 'index.html', 'timelapse.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
