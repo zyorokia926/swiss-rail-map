@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="srm-build" content="20261216210739">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>スイス鉄道マップ</title>
@@ -1841,6 +1842,30 @@ h4.sub::before{content:"";width:8px;height:8px;background:var(--swiss);border-ra
 #micBtn:hover{color:var(--swiss)}
 @media (prefers-reduced-motion: reduce){ .lg .tick,.lg .tick::after,.choice button::after{transition:none} }
 #favBtn.on svg path{fill:currentColor}
+
+/* ===== v13：発車標の選び方、Windows 版（地図の保存・壁紙・設定・更新の帯） ===== */
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin:12px 0}
+.bd-st{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:58px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.bd-st b{font-family:var(--font-latin);font-weight:600;font-size:15px;line-height:1.2}
+.bd-st small{font-size:12px;color:var(--ink-2)}
+.bd-st:hover{border-color:var(--swiss)}
+.bd-st.on{border-color:var(--swiss);box-shadow:0 0 0 1px var(--swiss);background:var(--swiss-tint)}
+.bd-st:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.choice.wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.wl-prev{margin:12px 0 4px}
+.wl-prev canvas{display:block;width:100%;height:auto;border-radius:var(--r);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--rule)}
+.wl-prev .hint{margin-top:6px;font-variant-numeric:tabular-nums}
+.am-bar{height:6px;margin:6px 0 12px;border-radius:3px;background:var(--rule);overflow:hidden}
+.am-bar i{display:block;height:100%;width:0;background:var(--swiss);transition:width .2s var(--ease)}
+#appUpd{position:fixed;left:50%;bottom:18px;z-index:2000;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;transform:translateX(-50%);background:var(--surface);color:var(--ink);border-radius:var(--r);box-shadow:var(--shadow),inset 0 3px 0 var(--swiss);font-size:14px;animation:appUpdIn .34s var(--ease) both}
+@keyframes appUpdIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
+/* Windows 版では使わない項目（ホーム画面への追加、ブラウザ用のオフライン） */
+html.is-app .dr-i[data-act="install"],html.is-app .dr-i[data-act="offline"],html.is-app .dr-i[data-act="embed"]{display:none}
+@media (prefers-reduced-motion:reduce){#appUpd{animation:none}.am-bar i{transition:none}}
+.choice.wl-grid button{grid-template-columns:1fr auto;align-items:center}
+.choice.wl-grid button b{grid-column:1;grid-row:1}
+.choice.wl-grid button small{grid-column:1;grid-row:2;font-family:var(--font-latin)}
+.choice.wl-grid button::after{grid-column:2;grid-row:1 / span 2}
 
 </style>
 <meta name="theme-color" content="#FFFFFF">
@@ -4424,6 +4449,8 @@ Object.assign(ICON, {
   snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
   yen:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
 });
+const APP = !!(window.SRM && window.SRM.app);   // Windows 版（exe）のとき true
+Object.assign(ICON, {gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'});
 const MENU = [
   {g:L('旅の計画', 'Plan')},
   {id:'airport', ic:'plane', t:L('空港から', 'From the airport')},
@@ -4451,6 +4478,7 @@ const MENU = [
   {id:'dining', ic:'cup', t:L('食堂車と地方の名物', 'Dining cars & regional food')},
   {g:L('列車の中で', 'On the train')},
   {id:'whereami', ic:'pin', t:L('いまどこ（大きな文字・降りる駅の知らせ）', 'Where am I (big display & stop alert)')},
+  {id:'board', ic:'clock', t:L('発車標（別の窓）', 'Departure board (own window)')},
   {id:'altcare', ic:'mountain', t:L('山の上の注意（紫外線・気圧・気温）', 'Up the mountain: UV, pressure, cold')},
   {id:'announce', ic:'speaker', t:L('車内放送の聞き取り', 'On-board announcements')},
   {g:L('調べる', 'Look up')},
@@ -4491,6 +4519,12 @@ const MENU = [
   {id:'embed', ic:'code', t:L('ブログに地図を貼る', 'Embed the map')},
   {id:'theme', ic:'theme', t:L('表示テーマ', 'Theme'), k:'T'},
   {id:'a11y', ic:'eye', t:L('見やすさ（色・文字の大きさ）', 'Readability (colours, text size)')},
+  ...(APP ? [
+  {g:L('Windows 版', 'Windows app')},
+  {id:'appmap', ic:'save', t:L('地図を PC に保存（電波なしで）', 'Save maps on this PC')},
+  {id:'wallpaper', ic:'image', t:L('スイスの景色を壁紙に', 'Swiss scenery as wallpaper')},
+  {id:'appinfo', ic:'gear', t:L('Windows 版の設定と更新', 'Windows app: settings & updates')},
+  ] : []),
   {id:'install', ic:'home', t:L('ホーム画面に追加', 'Add to home screen')},
   {id:'offline', ic:'offline', t:L('電波がないときに使う', 'Use offline')},
   {g:L('このアプリ', 'About')},
@@ -5667,6 +5701,7 @@ MENU_ACT.notes = () => {
 
 /* ---- #33 更新履歴 ---- */
 const CHANGES = [
+  ['2026-12-16', L('Windows 版（exe）を作りました：発車標の窓（ほかの窓の上に出せる・スイスの駅の時計つき）、タスクトレイでの出発の知らせ、見た地図を PC に保存して電波なしで、3D 空撮の画像を前もって保存、スイスの景色を壁紙に、写真のフォルダ読み込み、保存先を選べる、更新の確認。ブラウザでも発車標を新しいタブで開けます。アイコンを赤と白に。', 'Windows app (exe): a departure-board window that can stay on top (with a Swiss station clock), tray reminders, maps saved on the PC for offline use, pre-saved 3D flights, Swiss scenery wallpapers, photo-folder import, save dialogs and update checks. The departure board also opens in a browser tab. New red-and-white icon.')],
   ['2026-12-14', L('大きな更新（v12）：線の色分け（勾配・線路の幅・会社）、橋とループ線、昔の地図、雨・雪の観測、山の影、終電と逆算、雨の日の案、泊まる町の比べ、フレックスパスの日、家族の運賃、混む日、代行バス、食堂車と名物、いまどこ画面と降りる駅の知らせ、山の上の注意、車内放送、バッジと記録、クイズ、車両図鑑、地名の意味、日本と比べる、写真、QR、しおり、ポスター、埋め込み、見やすさ、声で探す、お気に入り・最近、地図の種類、住所や地名で探す、ここは何、距離、周辺のお店。', 'Big update (v12): colour lines by gradient/gauge/operator, bridges & loops, historical maps, rain & snow observations, terrain shadows, last trains, rainy-day ideas, where to stay, Flex-pass days, family fares, busy days, replacement buses, dining, a big “where am I” screen with stop alerts, mountain health tips, announcements, badges & records, a quiz, rolling stock, place-name meanings, Japan comparisons, photos, QR, booklet, poster, embedding, readability, voice search, favourites & recents, map types, address search, “what’s here”, measuring and nearby places.')],
   ['2026-12-14', L('到達圏を平日の時刻表から計算（出発の時刻を選べる）、乗車記録で区間を選べる、区間の運賃の目安、冬の運休と雪崩の危険度、路線の歴史（開業の年で色分け）。3D 空撮のカメラを穏やかにし、画面の見た目を整えました。古い iPhone でも山の名前当てが使えます。', 'Reach map from the weekday timetable (pick a departure time), log part of a line, fare estimates, winter closures & avalanche danger, railway history (lines by opening year). Calmer 3D camera and a visual refresh. Name-that-peak now works on older iPhones.')],
   ['2026-12-13', L('山の名前当て（駅や今いる場所から 360° の山の眺めと名前）、車窓ガイド（旅程の区間ごとの席、列車の中で今見えている山）、到達圏マップ（この駅から何時間で行けるか）、今日の絶景路線（天気予報から景色の見えそうな路線）。3D 空撮の読み込みを速くしました。', 'Name that peak (360° view with names from any station or your location), window-seat guide (best side per leg, peaks in view on the train), reach map (how far in hours), best scenic lines today (from the forecast). Faster 3D flyover loading.')],
@@ -6378,7 +6413,7 @@ if(SELFTEST){
     await wait(1500);
     // 1. メニュー
     MENU.filter(m => m.id).forEach(m => ok(`メニュー「${m.id}」に機能がある`, typeof MENU_ACT[m.id] === 'function'));
-    const SKIP = new Set(['tour', 'png', 'theme-cycle']);
+    const SKIP = new Set(['tour', 'png', 'theme-cycle', 'board']);
     for(const m of MENU.filter(x => x.id && !SKIP.has(x.id))){
       const before = errs.length;
       try { MENU_ACT[m.id](); } catch(e){ errs.push(m.id + ': ' + e.message); }
@@ -6469,7 +6504,7 @@ if(SELFTEST){
    - 電波がないあいだは、地図の上に「オフライン」の帯を出す
    - メニュー「電波がないときに使う」：保存の状態、使える機能・使えない機能、保存を消す
    ===================================================================== */
-const SW_OK = 'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !SELFTEST;
+const SW_OK = 'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !SELFTEST && !APP;
 if(SW_OK) addEventListener('load', () => {
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
     // 今開いているページ自体も保存しておく（はじめての訪問では sw.js がまだ働いていないため）
@@ -7814,12 +7849,12 @@ MENU_ACT.winter = () => {
       loadAva().then(F => {
         const rows = tops.map(id => { const s = ST[id], ll = worldToWgs(s.x, s.y), f = F.find(x => x.g && inGeom(ll, x.g)); return {id, f}; });
         const until = (F.find(f => f.until) || {}).until;
-        const box = b.querySelector('#wtAva'); if(!box.isConnected) return;
+        const box = b.querySelector('#wtAva'); if(!box || !box.isConnected) return;
         box.innerHTML = `<ul class="ava-list">${rows.map(({id, f}) => { const lv = f ? f.lv : 0;
           return `<li class="lv${lv}"><span class="ava-lv">${lv || '–'}</span><div><b>${esc(stName(id))}</b> <small>${fmtInt(ST[id].elev)} m</small><small class="ava-r">${f ? esc(f.name) : ''}</small></div><span class="ava-t">${lv ? AVA_T[lv] : L('情報なし（雪が少ない）', 'No rating (little snow)')}</span></li>`; }).join('')}</ul>
           ${until ? `<p class="hint">${L('有効期限', 'Valid until')} ${fmtTime.format(new Date(until))}${L('（次の発表で変わります）', ' (updated with the next bulletin)')}</p>` : ''}`;
         stagger(box.querySelectorAll('li'), {step: 22});
-      }).catch(() => { const box = b.querySelector('#wtAva'); if(box.isConnected) box.innerHTML = `<p class="note-box">${L('雪崩情報を読み込めませんでした（電波がないか、SLF が混んでいます）。', 'Could not load the avalanche bulletin (offline, or SLF is busy).')}</p>`; });
+      }).catch(() => { const box = b.querySelector('#wtAva'); if(box && box.isConnected) box.innerHTML = `<p class="note-box">${L('雪崩情報を読み込めませんでした（電波がないか、SLF が混んでいます）。', 'Could not load the avalanche bulletin (offline, or SLF is busy).')}</p>`; });
       if(now >= 5 && now <= 10) b.querySelector('#wtAva').insertAdjacentHTML('beforebegin', `<p class="hint">${L('いまは雪の少ない時期なので、雪崩の情報は出ないことがあります。', 'Outside the snow season the bulletin may have no ratings.')}</p>`);
     }});
 };
@@ -8804,7 +8839,7 @@ MENU_ACT.basecmp = () => {
         await new Promise(r => setTimeout(r, 0));
       }
       rows.sort((a, c) => c.n2 - a.n2 || c.n3 - a.n3);
-      const out = b.querySelector('#bcOut'); if(!out.isConnected) return;
+      const out = b.querySelector('#bcOut'); if(!out || !out.isConnected) return;
       const cell = v => v == null ? '<td class="na">—</td>' : `<td class="${v <= 90 ? 'g' : v <= 180 ? 'm' : 'f'}">${reachDur(v)}</td>`;
       out.innerHTML = `<div class="tbl-wrap"><table class="bc-t"><thead><tr><th>${L('泊まる町', 'Base')}</th><th>${L('2時間以内', '≤ 2 h')}</th><th>${L('3時間以内', '≤ 3 h')}</th>${TOP.map(p => `<th class="rot"><span>${esc(POI[p].ja)}</span></th>`).join('')}</tr></thead>
         <tbody>${rows.map((r, i) => `<tr class="${i < 3 ? 'top' : ''}"><th><button class="link" data-bcst="${r.id}">${esc(stName(r.id))}</button></th><td class="num"><b>${r.n2}</b></td><td class="num">${r.n3}</td>${r.top.map(cell).join('')}</tr>`).join('')}</tbody></table></div>
@@ -9789,6 +9824,18 @@ function openPhoto(p){
     <div class="actions"><button class="btn" id="phDel">${ico('close', 14)}${L('この写真を外す', 'Remove photo')}</button></div><p class="hint">${L('写真はこの端末の中だけにあります。', 'Photos stay on this device.')}</p>`);
   $('phDel').onclick = async () => { await phDel(p.id); PHDB.list = PHDB.list.filter(x => x.id !== p.id); closeCard(); v12Refresh(); toast(L('外しました', 'Removed')); };
 }
+/* 写真を読み込んで保存する（ファイルの選択と、Windows 版のフォルダ読み込みで共通）。files は File か Blob（name つき） */
+async function phImport(files, msg){
+  let n = 0, nogps = 0, i = 0;
+  for(const f of files){ i++; if(msg) msg.textContent = L(`読み込んでいます… ${i} / ${files.length}`, `Loading… ${i} / ${files.length}`);
+    try { const blob = typeof f === 'function' ? await f() : f;
+      const ex = readExif(await blob.slice(0, 256 * 1024).arrayBuffer()), id = 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const p = {id, name: blob.name || '', date: ex.date || '', th: await thumb(blob, 140), big: await thumb(blob, 1000)};
+      if(ex.lat != null){ const [x, y] = wgsToWorld(ex.lat, ex.lng); if(x > -20 && x < 400 && y > -20 && y < 260){ p.x = x; p.y = y; } else nogps++; } else nogps++;
+      await phPut(p); PHDB.list.push(p); n++; } catch(_){ }
+  }
+  return {n, nogps};
+}
 MENU_ACT.photos = () => {
   openSheet(L('写真を地図に貼る', 'Photos on the map'), `<p class="hint">${L('スマホやカメラの写真（JPEG）を選ぶと、撮った場所（位置情報）に小さく貼ります。写真はこの端末の中だけに保存し、どこにも送りません。', 'Pick JPEG photos and they’re pinned where they were taken (from their location data). Photos stay on this device and are never uploaded.')}</p>
     <label class="btn primary file-btn">${ico('cam', 16)}${L('写真を選ぶ', 'Choose photos')}<input type="file" id="phIn" accept="image/jpeg" multiple hidden></label>
@@ -9801,13 +9848,7 @@ MENU_ACT.photos = () => {
       grid();
       b.querySelector('#phOn').onchange = e => { photosOn = e.target.checked; LS.set('photosOn', photosOn); v12Refresh(); };
       b.querySelector('#phIn').onchange = async e => {
-        const files = [...e.target.files], msg = b.querySelector('#phMsg'); let n = 0, nogps = 0;
-        for(const f of files){ msg.textContent = L(`読み込んでいます… ${n + 1} / ${files.length}`, `Loading… ${n + 1} / ${files.length}`);
-          try { const ex = readExif(await f.slice(0, 256 * 1024).arrayBuffer()), id = 'ph' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-            const p = {id, name: f.name, date: ex.date || '', th: await thumb(f, 140), big: await thumb(f, 1000)};
-            if(ex.lat != null){ const [x, y] = wgsToWorld(ex.lat, ex.lng); if(x > -20 && x < 400 && y > -20 && y < 260){ p.x = x; p.y = y; } else nogps++; } else nogps++;
-            await phPut(p); PHDB.list.push(p); n++; } catch(_){ }
-        }
+        const msg = b.querySelector('#phMsg'), {n, nogps} = await phImport([...e.target.files], msg);
         msg.textContent = L(`${n} 枚を貼りました${nogps ? `（${nogps} 枚は位置情報なし：下で駅を選んでください）` : ''}`, `Added ${n}${nogps ? ` (${nogps} without location — pick a station below)` : ''}`);
         grid(); photosOn = true; LS.set('photosOn', true); v12Refresh();
         const g = PHDB.list.filter(p => p.x != null); if(g.length){ fitBox(Math.min(...g.map(p => p.x)) - 3, Math.min(...g.map(p => p.y)) - 3, Math.max(...g.map(p => p.x)) + 3, Math.max(...g.map(p => p.y)) + 3, 80); }
@@ -10468,6 +10509,266 @@ function passCell(l){
   'Whole map': ['Ganze Karte', 'Carte entière', 'Mappa intera'], 'Height (px)': ['Höhe (px)', 'Hauteur (px)', 'Altezza (px)'], 'Choose photos': ['Fotos auswählen', 'Choisir des photos', 'Scegli foto'], 'Show photos on the map': ['Fotos auf der Karte zeigen', 'Afficher les photos sur la carte', 'Mostra le foto sulla mappa'],
   'Start measuring': ['Messen beginnen', 'Commencer la mesure', 'Inizia a misurare'],
   'Remove photo': ['Foto entfernen', 'Retirer la photo', 'Rimuovi foto'], 'Pick station': ['Bahnhof wählen', 'Choisir une gare', 'Scegli stazione'],
+});
+
+/* =====================================================================
+   v13: Windows 版（exe）とのつなぎと、どちらでも使える発車標の窓。
+   window.SRM はアプリが最初に入れる（ブラウザでは無い）。APP は MENU の前で決めてある。
+     発車標（board.html を別の窓・タブで）、地図を PC に保存（3D 空撮の画像を前もって取る）、
+     スイスの景色を壁紙に、Windows 版の設定と更新、写真のフォルダ読み込み、
+     タイトルバーの色をテーマに合わせる、知らせを Windows の予定に渡す、電波がないときの「前回の結果」
+   ===================================================================== */
+if(APP) document.documentElement.classList.add('is-app');
+
+/* ---- 発車標 ---- */
+const BOARD_STS = ['zurich_hb', 'bern', 'basel_sbb', 'luzern', 'geneve', 'lausanne', 'interlaken_ost', 'zermatt', 'brig', 'chur', 'st_moritz', 'lugano', 'spiez', 'montreux', 'zurich_flughafen'];
+function openBoard(uic, name){
+  uic = String(uic || '8503000');
+  if(APP){ SRM.call('openBoard', {id: uic, name: name || '', lang: LANG}).catch(() => toast(L('発車標を開けませんでした', 'Could not open the board'))); return; }
+  const w = window.open(`board.html?id=${encodeURIComponent(uic)}&name=${encodeURIComponent(name || '')}&lang=${LANG}`, '_blank');
+  if(!w) toast(L('新しいタブを開けませんでした（ポップアップの設定を確かめてください）', 'Could not open a new tab (check pop-up settings)'));
+}
+function boardFor(id){ const u = D.uic && D.uic[id]; if(u) openBoard(u, ST[id] ? ST[id].name : ''); }
+MENU_ACT.board = () => {
+  const cur = selected && selected.kind === 'station' && D.uic[selected.id] ? selected.id : null;
+  const favSt = (LS.get('favs', []) || []).filter(r => r && r.k === 'station' && D.uic[r.id]).map(r => r.id);
+  const ids = [...new Set([cur, ...favSt, ...BOARD_STS].filter(id => id && ST[id] && D.uic[id]))];
+  openSheet(L('発車標', 'Departure board'), `<p class="hint">${APP
+      ? L('駅の発車案内を、小さな別の窓で出します。「前に出す」を押すと、ほかの窓の上にいつも出ます。30 秒ごとに新しくなります。', 'Shows departures in a small separate window. “Keep on top” keeps it above other windows. Refreshes every 30 seconds.')
+      : L('駅の発車案内を、新しいタブで大きく出します。30 秒ごとに新しくなります。Windows 版では、ほかの窓の上にいつも出せます。', 'Opens a large departure board in a new tab, refreshed every 30 seconds.')}</p>
+    <div class="bd-grid">${ids.map(id => `<button class="bd-st${id === cur ? ' on' : ''}" data-st="${id}"><b>${esc(ST[id].name)}</b><small>${esc(stName(id))}</small></button>`).join('')}</div>
+    <p class="hint">${L('ほかの駅は、発車標の窓の「駅」から探せます。駅のカードの「発車標」からも開けます。', 'Find other stations with “Station” in the board, or use “Departure board” on a station card.')}</p>
+    ${srcLine({t: 'transport.opendata.ch（stationboard）', te: 'transport.opendata.ch (stationboard)', u: 'https://transport.opendata.ch/docs.html', d: '2026-12-16'})}`,
+    {onMount: b => b.querySelectorAll('[data-st]').forEach(x => x.onclick = () => { closeSheet(); boardFor(x.dataset.st); })});
+};
+const _openStation13 = openStation;
+openStation = function(id, opt){
+  _openStation13(id, opt);
+  const act = cardBody.querySelector('.actions');
+  if(act && D.uic[id] && !act.querySelector('[data-board]')){
+    act.insertAdjacentHTML('beforeend', `<button class="btn" data-board>${ico('clock', 14)}${L('発車標', 'Departure board')}</button>`);
+    act.querySelector('[data-board]').onclick = () => boardFor(id);
+  }
+};
+
+/* ---- ここから下は Windows 版だけ ---- */
+const hex = c => { const m = String(c).match(/\d+(\.\d+)?/g); return m ? '#' + m.slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, '0')).join('') : null; };
+function syncChrome(){
+  if(!APP) return;
+  const bar = $('bar'), cs = bar ? getComputedStyle(bar) : null; if(!cs) return;
+  const bg = hex(cs.backgroundColor) || '#ffffff', rgb = (bg.slice(1).match(/../g) || []).map(h => parseInt(h, 16)), lum = (rgb[0] * .299 + rgb[1] * .587 + rgb[2] * .114) / 255;
+  const red = getComputedStyle(document.documentElement).getPropertyValue('--swiss').trim() || '#DA291C';
+  SRM.call('chrome', {dark: lum < .5, caption: bg, text: lum < .5 ? '#F2F2F2' : '#1F1F1F', border: red}).catch(() => {});
+}
+if(APP){
+  const _applyTheme13 = applyTheme;
+  applyTheme = function(p){ _applyTheme13(p); requestAnimationFrame(syncChrome); };
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(syncChrome, 50));
+  setTimeout(syncChrome, 0);
+
+  // 出発前の知らせ：ページを閉じても（トレイに残って）Windows が知らせる
+  const syncRemind = () => SRM.call('schedule', {list: remindList().map(r => ({tag: 'dep-' + r.dep, at: r.at, title: L('スイス鉄道マップ', 'Swiss Rail Map'),
+    body: L(`${r.min}分後に出発：${r.t}`, `Departs in ${r.min} min: ${r.t}`)}))}).catch(() => {});
+  const _schedule13 = scheduleReminders;
+  scheduleReminders = function(){ _schedule13.apply(this, arguments); syncRemind(); };
+  syncRemind();
+
+  // 電波がないとき、アプリが保存しておいた前回の結果を返したら知らせる
+  const f0 = window.fetch; let staleAt = 0;
+  window.fetch = async function(...a){
+    const r = await f0.apply(this, a);
+    try { const s = r.headers.get('X-SRM-Stale');
+      if(s && Date.now() - staleAt > 60e3){ staleAt = Date.now(); const m = Math.max(1, Math.round((Date.now() - Date.parse(s)) / 60e3));
+        toast(L(`ネットにつながらないので、保存してある結果（${m < 90 ? m + '分' : Math.round(m / 60) + '時間'}前）を出しています`, `Offline: showing a saved result from ${m < 90 ? m + ' min' : Math.round(m / 60) + ' h'} ago`)); } } catch(_){ }
+    return r;
+  };
+
+  // 新しい版
+  SRM.on(m => {
+    if(m && m.type === 'update'){
+      let bar = $('appUpd');
+      if(!bar){ bar = document.createElement('div'); bar.id = 'appUpd'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+      bar.innerHTML = `<span>${L('新しい版を取り込みました。', 'A new version is ready.')}</span><button class="btn primary" id="appUpdGo">${L('読み込み直す', 'Reload')}</button><button class="icon-btn" id="appUpdX" aria-label="${L('閉じる', 'Close')}">${ico('close', 16)}</button>`;
+      $('appUpdGo').onclick = () => location.reload(); $('appUpdX').onclick = () => bar.remove();
+    }
+  });
+
+  // キー：F11 で全画面、Ctrl+F で探す
+  document.addEventListener('keydown', e => {
+    if(e.key === 'F11'){ e.preventDefault(); if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
+    else if(e.key === 'f' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey){ e.preventDefault(); searchInput.focus(); searchInput.select(); }
+  });
+
+  // 写真：フォルダをまるごと読む
+  const _photos13 = MENU_ACT.photos;
+  MENU_ACT.photos = () => {
+    _photos13();
+    const lab = sheetBody().querySelector('.file-btn'); if(!lab || $('phFolder')) return;
+    lab.insertAdjacentHTML('afterend', `<button class="btn" id="phFolder">${ico('cam', 16)}${L('フォルダから読む', 'Read a folder')}</button>`);
+    $('phFolder').onclick = async () => {
+      const r = await SRM.call('pickPhotoFolder').catch(() => null); if(!r || !r.files) return;
+      const msg = $('phMsg'); if(!r.files.length){ msg.textContent = L('JPEG の写真が見つかりませんでした', 'No JPEG photos found'); return; }
+      const loaders = r.files.map(f => async () => { const b = await (await fetch(f.url)).blob(); return new File([b], f.name, {type: 'image/jpeg'}); });
+      const {n, nogps} = await phImport(loaders, msg);
+      msg.textContent = L(`${n} 枚を貼りました${nogps ? `（${nogps} 枚は位置情報なし）` : ''}`, `Added ${n}${nogps ? ` (${nogps} without location)` : ''}`);
+      photosOn = true; LS.set('photosOn', true); v12Refresh(); closeSheet(); MENU_ACT.photos();
+      const g = PHDB.list.filter(p => p.x != null); if(g.length) fitBox(Math.min(...g.map(p => p.x)) - 3, Math.min(...g.map(p => p.y)) - 3, Math.max(...g.map(p => p.x)) + 3, Math.max(...g.map(p => p.y)) + 3, 80);
+    };
+  };
+}
+function sheetBody(){ return $('sheetBody'); }
+
+/* ---- 地図を PC に保存（Windows 版） ---- */
+const fmtMB = v => v >= 1024 ? (v / 1024).toFixed(1) + ' GB' : Math.round(v) + ' MB';
+function lonLatTile(lng, lat, z){ const n = 2 ** z, r = lat * Math.PI / 180; return [Math.floor((lng + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; }
+/** 3D 空撮で使う画像（航空写真と標高）の URL を、路線の両側 2 km ほどの幅で集める */
+function flyTileUrls(lineId){
+  const l = LN[lineId]; if(!l) return [];
+  const pts = lineWorldPts(l).map(([x, y]) => worldToWgs(x, y)), out = new Set();
+  const add = (z, tmpl, pad) => { for(const [lng, lat] of pts){ const [tx, ty] = lonLatTile(lng, lat, z);
+    for(let dx = -pad; dx <= pad; dx++) for(let dy = -pad; dy <= pad; dy++) out.add(tmpl.replace('{z}', z).replace('{x}', tx + dx).replace('{y}', ty + dy)); } };
+  const SAT = 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg', DEM = 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp';
+  for(let z = 8; z <= 14; z++) add(z, SAT, z >= 13 ? 1 : 1);
+  for(let z = 7; z <= 12; z++) add(z, DEM, 1);
+  return [...out];
+}
+MENU_ACT.appmap = () => {
+  openSheet(L('地図を PC に保存', 'Save maps on this PC'), `<p class="hint">${L('一度見た地図・航空写真・3D の地形は、この PC に自動で保存し、電波がなくても見られます。時刻表や天気は、つながらないときだけ前回の結果を出します。', 'Maps, aerial images and 3D terrain you have viewed are saved on this PC automatically and work offline. Timetables and weather fall back to the last result only when offline.')}</p>
+    <dl class="facts" id="amStats"><dt>${L('保存した地図', 'Saved map images')}</dt><dd>…</dd></dl>
+    <label class="fl">${L('保存の上限', 'Size limit')}<select id="amMax">${[500, 1500, 3000, 6000].map(v => `<option value="${v}">${fmtMB(v)}</option>`).join('')}</select></label>
+    <h4 class="sub">${L('3D 空撮を電波なしで', '3D flights offline')}</h4>
+    <p class="hint">${L('路線を選ぶと、その路線の 3D 空撮で使う航空写真と標高を前もって保存します（数百枚、数十 MB）。', 'Pick a line to save the aerial images and terrain its 3D flight uses (a few hundred tiles, tens of MB).')}</p>
+    <div class="row-btns"><select id="amLine">${D.lines.filter(l => l.totalKm > 8).sort((a, b) => lineName(a).localeCompare(lineName(b))).map(l => `<option value="${l.id}">${esc(lineName(l))}</option>`).join('')}</select>
+      <button class="btn primary" id="amGo">${ico('save', 16)}${L('保存する', 'Save')}</button></div>
+    <p class="hint" id="amMsg" aria-live="polite"></p><div class="am-bar" hidden><i></i></div>
+    <div class="row-btns"><button class="btn" id="amClrT">${L('地図の保存を消す', 'Clear saved maps')}</button><button class="btn" id="amClrA">${L('時刻表などの保存を消す', 'Clear saved timetables')}</button><button class="btn ghost" id="amDir">${L('フォルダを開く', 'Open folder')}</button></div>`,
+  {onMount: async b => {
+    const show = s => { b.querySelector('#amStats').innerHTML = `<dt>${L('保存した地図', 'Saved map images')}</dt><dd class="num">${fmtMB(s.tileMB)}（${fmtInt(s.tileFiles)} ${L('枚', 'files')}）</dd><dt>${L('時刻表・天気など', 'Timetables, weather…')}</dt><dd class="num">${fmtMB(s.apiMB)}（${fmtInt(s.apiFiles)}）</dd>`; b.querySelector('#amMax').value = String(s.maxMB); };
+    show(await SRM.call('cacheStats'));
+    b.querySelector('#amMax').onchange = e => SRM.call('settings', {cacheMaxMB: +e.target.value});
+    b.querySelector('#amClrT').onclick = async () => { show(await SRM.call('cacheClear', {tiles: true, api: false})); toast(L('地図の保存を消しました', 'Saved maps cleared')); };
+    b.querySelector('#amClrA').onclick = async () => { show(await SRM.call('cacheClear', {tiles: false, api: true})); toast(L('消しました', 'Cleared')); };
+    b.querySelector('#amDir').onclick = () => SRM.call('openDataFolder');
+    if(selected && selected.kind === 'line' && LN[selected.id]) b.querySelector('#amLine').value = selected.id;
+    b.querySelector('#amGo').onclick = async () => {
+      const id = b.querySelector('#amLine').value, urls = flyTileUrls(id), bar = b.querySelector('.am-bar'), msg = b.querySelector('#amMsg'), go = b.querySelector('#amGo');
+      go.disabled = true; bar.hidden = false; msg.textContent = L(`${urls.length} 枚を保存しています…`, `Saving ${urls.length} tiles…`);
+      const off = SRM.on(m => { if(m && m.type === 'prefetch'){ bar.firstChild.style.width = (m.done / Math.max(1, m.total) * 100) + '%'; msg.textContent = L(`保存しています… ${m.done} / ${m.total}`, `Saving… ${m.done} / ${m.total}`); } });
+      try { const r = await SRM.call('prefetch', {urls}); msg.textContent = L(`${esc(lineName(LN[id]))}：${r.ok} / ${r.total} 枚を保存しました。電波がなくても 3D 空撮が見られます。`, `${lineName(LN[id])}: saved ${r.ok} / ${r.total}. The 3D flight now works offline.`); }
+      catch(e){ msg.textContent = L('保存できませんでした', 'Could not save'); }
+      finally { off(); go.disabled = false; show(await SRM.call('cacheStats')); }
+    };
+  }});
+};
+
+/* ---- スイスの景色を壁紙に（Windows 版） ---- */
+const WALL = () => [
+  {id: 'matterhorn', n: 'Matterhorn', ja: 'マッターホルン', lat: 45.9763, lng: 7.6586, km: 9, h: 4478},
+  {id: 'jungfrau', n: 'Eiger · Mönch · Jungfrau', ja: 'アイガー・メンヒ・ユングフラウ', lat: 46.565, lng: 7.985, km: 15, h: 4158},
+  {id: 'aletsch', n: 'Grosser Aletschgletscher', ja: 'アレッチ氷河', lat: 46.47, lng: 8.03, km: 22},
+  {id: 'lauterbrunnen', n: 'Lauterbrunnental', ja: 'ラウターブルンネンの谷', lat: 46.575, lng: 7.912, km: 8},
+  {id: 'landwasser', n: 'Landwasserviadukt', ja: 'ランドヴァッサー橋', lat: 46.6806, lng: 9.6756, km: 2.4},
+  {id: 'bernina', n: 'Piz Bernina · Morteratsch', ja: 'ピッツ・ベルニナとモルテラッチ氷河', lat: 46.405, lng: 9.93, km: 14, h: 4049},
+  {id: 'oeschinen', n: 'Oeschinensee', ja: 'エッシネン湖', lat: 46.498, lng: 7.728, km: 5},
+  {id: 'lavaux', n: 'Lavaux', ja: 'ラヴォーのブドウ畑', lat: 46.488, lng: 6.735, km: 7},
+  {id: 'lucerne', n: 'Vierwaldstättersee', ja: 'ルツェルン湖とリギ', lat: 47.01, lng: 8.46, km: 26},
+  {id: 'swiss', n: 'Schweiz · Suisse · Svizzera', ja: 'スイス全体', lat: 46.8, lng: 8.23, km: 360},
+];
+const WALL_LAYERS = () => [['ch.swisstopo.swissimage', L('航空写真', 'Aerial')], ['ch.swisstopo.pixelkarte-farbe', L('地形図', 'Topo map')], ['ch.swisstopo.pixelkarte-farbe-winter', L('冬の地形図', 'Winter map')]];
+async function wallCanvas(p, layer, W, H){
+  const [cx, cy] = wgsToWorld(p.lat, p.lng), half = p.km / 2, ar = W / H;
+  const hw = ar >= 1 ? half * ar : half, hh = ar >= 1 ? half : half / ar;
+  const scale = Math.min(1, 4000 / Math.max(W, H)), w = Math.round(W * scale), h = Math.round(H * scale);
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.decoding = 'async';
+  img.src = wmsUrl(layer, cx - hw, cy - hh, cx + hw, cy + hh, w, h, layer.includes('swissimage') ? 'image/jpeg' : 'image/png');
+  await img.decode();
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, H);
+  await document.fonts.load(`600 ${Math.round(H * .03)}px Signika`).catch(() => {});
+  const s = H / 1080, x = Math.round(64 * s), y = H - Math.round(84 * s);
+  const grd = g.createLinearGradient(0, H - 260 * s, 0, H); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(0,0,0,.42)'); g.fillStyle = grd; g.fillRect(0, H - 260 * s, W, 260 * s);
+  g.fillStyle = '#DA291C'; g.fillRect(x, y - 62 * s, 34 * s, 34 * s); g.fillStyle = '#fff'; g.fillRect(x + 14 * s, y - 56 * s, 6 * s, 22 * s); g.fillRect(x + 6 * s, y - 48 * s, 22 * s, 6 * s);
+  g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8 * s;
+  g.font = `600 ${Math.round(40 * s)}px Signika, "BIZ UDPGothic", sans-serif`; g.fillText(p.n, x + 50 * s, y - 32 * s);
+  g.font = `400 ${Math.round(22 * s)}px "BIZ UDPGothic", Signika, sans-serif`; g.fillText([LANG === 'ja' ? p.ja : '', p.h ? `${fmtInt(p.h)} m` : ''].filter(Boolean).join('　'), x + 50 * s, y + 2 * s);
+  g.font = `400 ${Math.round(14 * s)}px Signika, sans-serif`; g.textAlign = 'right'; g.fillText('© swisstopo', W - 24 * s, H - 20 * s);
+  return c;
+}
+MENU_ACT.wallpaper = () => {
+  const P = WALL();
+  openSheet(L('スイスの景色を壁紙に', 'Swiss scenery as wallpaper'), `<p class="hint">${L('swisstopo の航空写真・地形図から、画面の大きさに合わせた壁紙を作ります。', 'Makes a wallpaper at your screen size from swisstopo aerial images or maps.')}</p>
+    <div class="choice wl-grid" role="radiogroup" aria-label="${L('場所', 'Place')}">${P.map((p, i) => `<button type="button" role="radio" aria-checked="${!i}" data-wl="${i}"><b>${esc(LANG === 'ja' ? p.ja : p.n)}</b><small>${esc(LANG === 'ja' ? p.n : (p.h ? fmtInt(p.h) + ' m' : ''))}</small></button>`).join('')}</div>
+    <div class="seg2 wide" role="radiogroup" aria-label="${L('地図の種類', 'Map type')}">${WALL_LAYERS().map(([v, t], i) => `<button type="button" role="radio" aria-checked="${!i}" data-wll="${v}"><span>${t}</span></button>`).join('')}</div>
+    <div class="wl-prev"><canvas id="wlC"></canvas><p class="hint" id="wlMsg" aria-live="polite"></p></div>
+    <div class="row-btns"><button class="btn primary" id="wlSet" disabled>${ico('image', 16)}${L('壁紙にする', 'Set as wallpaper')}</button><button class="btn" id="wlSave" disabled>${ico('save', 16)}${L('画像を保存', 'Save image')}</button></div>
+    ${srcLine({t: 'swisstopo（SWISSIMAGE・国の地形図、WMS）', te: 'swisstopo (SWISSIMAGE, national maps, WMS)', u: 'https://www.swisstopo.admin.ch/en/free-geodata-ogd', d: '2026-12-16'})}`,
+  {wide: true, onMount: async b => {
+    const scr = await SRM.call('screen').catch(() => ({width: 1920, height: 1080}));
+    const W = Math.min(3840, scr.width || 1920), H = Math.round(W * (scr.height || 1080) / (scr.width || 1920));
+    let big = null, job = 0;
+    const draw = async () => {
+      const my = ++job, p = P[+b.querySelector('[data-wl][aria-checked=true]').dataset.wl], layer = b.querySelector('[data-wll][aria-checked=true]').dataset.wll, msg = b.querySelector('#wlMsg');
+      b.querySelector('#wlSet').disabled = b.querySelector('#wlSave').disabled = true; msg.textContent = L('作っています…', 'Rendering…');
+      try { const c = await wallCanvas(p, layer, W, H); if(my !== job) return; big = c;
+        const pv = b.querySelector('#wlC'), pw = pv.parentElement.clientWidth || 600; pv.width = pw * devicePixelRatio; pv.height = Math.round(pw * H / W) * devicePixelRatio; pv.style.width = pw + 'px';
+        pv.getContext('2d').drawImage(c, 0, 0, pv.width, pv.height); msg.textContent = `${W} × ${H}`; b.querySelector('#wlSet').disabled = b.querySelector('#wlSave').disabled = false; }
+      catch(_){ if(my === job) msg.textContent = L('画像を取れませんでした（ネットを確かめてください）', 'Could not load the image (check your connection)'); }
+    };
+    const pick = sel => b.querySelectorAll(sel).forEach(x => x.onclick = () => { b.querySelectorAll(sel).forEach(y => y.setAttribute('aria-checked', y === x)); draw(); });
+    pick('[data-wl]'); pick('[data-wll]');
+    b.querySelector('#wlSet').onclick = async () => { if(!big) return; const ok = await SRM.call('setWallpaper', {png: big.toDataURL('image/png')}).catch(() => false); toast(ok ? L('壁紙にしました', 'Wallpaper set') : L('壁紙にできませんでした', 'Could not set the wallpaper')); };
+    b.querySelector('#wlSave').onclick = () => { if(!big) return; big.toBlob(bl => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = `swiss-${P[+b.querySelector('[data-wl][aria-checked=true]').dataset.wl].id}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png'); };
+    draw();
+  }});
+};
+
+/* ---- Windows 版の設定と更新 ---- */
+MENU_ACT.appinfo = () => {
+  openSheet(L('Windows 版の設定と更新', 'Windows app: settings & updates'), `<dl class="facts" id="aiInfo"><dt>${L('版', 'Version')}</dt><dd>…</dd></dl>
+    <label class="fl chk"><input type="checkbox" id="aiTray"><span>${L('知らせの予定があるときは、窓を閉じてもタスクトレイに残る', 'Stay in the tray when closing if reminders are pending')}</span></label>
+    <label class="fl chk"><input type="checkbox" id="aiUpd"><span>${L('新しい版を自動で確かめる（6 時間ごと）', 'Check for new versions automatically (every 6 hours)')}</span></label>
+    <label class="fl chk"><input type="checkbox" id="aiTop"><span>${L('発車標の窓をほかの窓の上に出す', 'Keep departure boards on top')}</span></label>
+    <div class="row-btns"><button class="btn primary" id="aiChk">${L('いま更新を確かめる', 'Check for updates now')}</button><button class="btn" id="aiDir">${L('データのフォルダ', 'Data folder')}</button></div>
+    <p class="hint" id="aiMsg" aria-live="polite"></p>
+    <h4 class="sub">${L('キー操作', 'Keyboard')}</h4>
+    <dl class="facts"><dt>F11</dt><dd>${L('全画面', 'Full screen')}</dd><dt>Ctrl+F</dt><dd>${L('駅・場所を探す', 'Search')}</dd><dt>Ctrl+P</dt><dd>${L('印刷・PDF に保存', 'Print / save as PDF')}</dd><dt>Esc</dt><dd>${L('閉じる', 'Close')}</dd></dl>
+    <p class="hint">${L('タスクトレイのアイコンから、地図・発車標を開いたり、終了したりできます。設定と保存は %LOCALAPPDATA%\\SwissRailMap にあります。', 'Use the tray icon to open the map or a board, or to quit. Settings and saved data live in %LOCALAPPDATA%\\SwissRailMap.')}</p>`,
+  {onMount: async b => {
+    const i = await SRM.call('info'), d = String(i.build || '');
+    b.querySelector('#aiInfo').innerHTML = `<dt>${L('アプリ', 'App')}</dt><dd>${esc(i.version)}</dd><dt>${L('地図のページ', 'Map page')}</dt><dd class="num">${d.length >= 12 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)} ${d.slice(8, 10)}:${d.slice(10, 12)}` : '—'}</dd><dt>WebView2</dt><dd class="num">${esc(i.webview)}</dd>`;
+    const s = i.settings; b.querySelector('#aiTray').checked = s.trayOnClose; b.querySelector('#aiUpd').checked = s.autoUpdate; b.querySelector('#aiTop').checked = s.boardTop;
+    b.querySelector('#aiTray').onchange = e => SRM.call('settings', {trayOnClose: e.target.checked});
+    b.querySelector('#aiUpd').onchange = e => SRM.call('settings', {autoUpdate: e.target.checked});
+    b.querySelector('#aiTop').onchange = e => SRM.call('settings', {boardTop: e.target.checked});
+    b.querySelector('#aiDir').onclick = () => SRM.call('openDataFolder');
+    b.querySelector('#aiChk').onclick = async () => { const m = b.querySelector('#aiMsg'); m.textContent = L('確かめています…', 'Checking…');
+      const r = await SRM.call('checkUpdate').catch(e => ({error: e.message}));
+      m.textContent = r.error ? L('確かめられませんでした（ネットを確かめてください）', 'Could not check (check your connection)') : r.updated ? L('新しい版を取り込みました。読み込み直すと使えます。', 'New version downloaded. Reload to use it.') : L('いまの版がいちばん新しい版です。', 'You have the latest version.'); };
+  }});
+};
+
+/* ---- 訳 ---- */
+(o => Object.keys(o).forEach(k => { if(!Object.prototype.hasOwnProperty.call(I18N, k)) I18N[k] = o[k]; }))({
+  'Departure board': ['Abfahrtstafel', 'Tableau des départs', 'Tabellone partenze'],
+  'Departure board (own window)': ['Abfahrtstafel (eigenes Fenster)', 'Tableau des départs (fenêtre)', 'Tabellone partenze (finestra)'],
+  'Windows app': ['Windows-App', 'Application Windows', 'App per Windows'],
+  'Save maps on this PC': ['Karten auf diesem PC speichern', 'Enregistrer les cartes sur ce PC', 'Salvare le mappe su questo PC'],
+  'Swiss scenery as wallpaper': ['Schweizer Landschaft als Hintergrund', 'Paysage suisse en fond d’écran', 'Paesaggio svizzero come sfondo'],
+  'Windows app: settings & updates': ['Windows-App: Einstellungen & Updates', 'Application Windows : réglages et mises à jour', 'App Windows: impostazioni e aggiornamenti'],
+  'Set as wallpaper': ['Als Hintergrund festlegen', 'Définir comme fond d’écran', 'Imposta come sfondo'],
+  'Read a folder': ['Ordner einlesen', 'Lire un dossier', 'Leggi una cartella'],
+  'Reload': ['Neu laden', 'Recharger', 'Ricarica'],
+  'Check for updates now': ['Jetzt nach Updates suchen', 'Rechercher des mises à jour', 'Cerca aggiornamenti'],
+  'Data folder': ['Datenordner', 'Dossier des données', 'Cartella dati'],
+  'Keyboard': ['Tastatur', 'Clavier', 'Tastiera'],
+  'Full screen': ['Vollbild', 'Plein écran', 'Schermo intero'],
+  'Clear saved maps': ['Gespeicherte Karten löschen', 'Effacer les cartes enregistrées', 'Elimina mappe salvate'],
+  'Clear saved timetables': ['Gespeicherte Fahrpläne löschen', 'Effacer les horaires enregistrés', 'Elimina orari salvati'],
+  'Open folder': ['Ordner öffnen', 'Ouvrir le dossier', 'Apri cartella'],
+  'Size limit': ['Grössenlimit', 'Taille maximale', 'Limite di dimensione'],
+  '3D flights offline': ['3D-Flüge offline', 'Vols 3D hors ligne', 'Voli 3D offline'],
+  'Aerial': ['Luftbild', 'Photo aérienne', 'Foto aerea'],
+  'Winter map': ['Winterkarte', 'Carte d’hiver', 'Carta invernale'],
 });
 
 /* ---- 初期化 ---- */
