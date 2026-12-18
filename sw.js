@@ -1,12 +1,14 @@
 /* =====================================================================
    v9: オフライン対応の Service Worker（sw.js として公開フォルダの直下に置く）
+   v23: ページ本体は「保存した版をすぐ出し、裏で新しくする」に変えた（開くのを速く）。新しい版が出たら sw.js も変わるので、
+        ページの側（v9_offline.js）が controllerchange で「新しい版があります」を出す。Windows 版（app.swissrail.local）は今までどおりネット優先
    - ページ本体：まずネットから取り、取れなければ保存した版を出す（更新がすぐ届くように）
    - 同じサイトの小さなファイル（timelapse.json、アイコン、manifest）：保存した版をすぐ出し、裏で新しくする
    - 地図の画像（swisstopo）・文字（Google Fonts）・3D の部品（unpkg）：一度見たものは保存して使う（上限あり）
    - 時刻表・天気などの API：保存しない（古い発車時刻を出さないため）。ページの側で「電波がありません」と出す
-   20261218094154 は build.sh が組み立ての日時に置き換える（中身が変わるたびに古い保存を消すため）
+   20261218095547 は build.sh が組み立ての日時に置き換える（中身が変わるたびに古い保存を消すため）
    ===================================================================== */
-const VER = '20261218094154';
+const VER = '20261218095547';
 const CORE = 'srm-core-' + VER, MAPS = 'srm-maps-v1', LIBS = 'srm-libs-v1';
 const MAP_MAX = 1500;  // 地図の画像は最大 1500 枚まで（古いものから消す。3D は1回で数百枚使う）
 const CORE_FILES = ['./', 'index.html', 'timelapse.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
@@ -40,6 +42,14 @@ async function networkFirst(req){
     return (await c.match(req, {ignoreSearch: true})) || (await c.match('index.html')) || (await c.match('./')) || Response.error();
   }
 }
+// v23：ページ本体。保存した版があればすぐ返し（0.1 秒ほどで開く）、裏でネットから取って保存し直す
+async function pageFast(e, req){
+  const c = await caches.open(CORE), u = new URL(req.url), key = u.origin + u.pathname;
+  const hit = (await c.match(key)) || (await c.match(req, {ignoreSearch: true})) || (await c.match('index.html')) || (await c.match('./'));
+  const net = fetch(req, {cache: 'no-cache'}).then(r => { if(r.ok) return c.put(key, r.clone()).then(() => r); return r; }).catch(() => null);
+  if(hit){ e.waitUntil(net); return hit; }
+  return (await net) || Response.error();
+}
 async function staleWhileRevalidate(req, name){
   const c = await caches.open(name), hit = await c.match(req);
   const net = fetch(req).then(r => { if(r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => null);
@@ -65,7 +75,7 @@ self.addEventListener('fetch', e => {
   const req = e.request; if(req.method !== 'GET') return;
   const u = new URL(req.url);
   if(API.test(u.hostname)) return;                                   // 時刻表・天気は保存しない
-  if(req.mode === 'navigate'){ e.respondWith(networkFirst(req)); return; }
+  if(req.mode === 'navigate'){ e.respondWith(location.hostname === 'app.swissrail.local' ? networkFirst(req) : pageFast(e, req)); return; }
   if(u.origin === location.origin){ e.respondWith(staleWhileRevalidate(req, CORE)); return; }
   if(MAP_HOST.test(u.hostname)){ e.respondWith(cacheFirst(e, req, MAPS, MAP_MAX)); return; }
   if(LIB_HOST.test(u.hostname)){ e.respondWith(cacheFirst(e, req, LIBS, 0)); return; }
