@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="srm-build" content="20261218091053">
+<meta name="srm-build" content="20261218093013">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>スイス鉄道マップ</title>
@@ -3564,6 +3564,7 @@ toast(L('読み込みました', 'Imported')); MENU_ACT.notes();
 }});
 };
 const CHANGES = [
+['2026-12-18', L('iPad・スマホで拡大・縮小・移動するときのガクガクを減らしました。指で触っているあいだと滑っているあいだは描き直しません', 'Smoother pinch, zoom and drag on iPad and phones: the map no longer redraws while your fingers are on it or while it glides.')],
 ['2026-12-18', L('拡大したあとの地図の動きを軽くしました。拡大・縮小のあいだは描き直さず、止まってから描き直します', 'Zoomed-in maps are much lighter: zooming no longer redraws every frame, only when you stop.')],
 ['2026-12-17', L('パスの損得計算・交通費の自動計算・予算メモで、大人とユース（16〜25歳）の人数を分けて、別々にもまとめても計算できるようにしました。リヒテンシュタイン（行き方・バス・切符、地域のボタン、町と駅）を足しました。メニューを、よく使うものと 8 つのまとまりに整理しました', 'Pass calculator, transport costs and the budget now handle adults and youth (16–25) separately or combined. Added Liechtenstein (getting there, buses, tickets, a region button and places). The menu is now organised into frequently used items and 8 groups.')],
 ['2026-12-17', L('拡大・縮小のたびに旅行ルートの番号の印が左上から飛んでくるのを止めました。拡大して地図を動かすときに描き直さず、滑らかに動くようにしました', 'Route number badges no longer fly in from the corner on every zoom, and panning a zoomed-in map is smoother (no redrawing while you drag).')],
@@ -10061,7 +10062,13 @@ Object.assign(pcState, keep.passcalc); LS.set('passcalc', pcState);
 let pan18 = null, pan18T = 0;
 const PAN18_LIM = 220;
 const ZOOM20_MIN = 0.75, ZOOM20_MAX = 1.8;
+const TOUCH21_MIN = 0.6, TOUCH21_MAX = 2.4;
+const touching21 = () => (typeof pointers !== 'undefined' && pointers.size > 0) || (typeof inertiaId !== 'undefined' && !!inertiaId) || (typeof zs15 !== 'undefined' && !!zs15 && zs15.id === tweenId);
 const _render18 = render;
+function pan18Wait21(){
+if(touching21()){ pan18T = setTimeout(pan18Wait21, 250); return; }
+pan18Commit();
+}
 function pan18Commit(){
 clearTimeout(pan18T); pan18T = 0;
 svg.style.transform = '';
@@ -10074,8 +10081,10 @@ clampCam(cam);
 if(pan18){
 const s = cam.k / pan18.k;
 const dx = W / 2 * (1 - s) + (pan18.cx - cam.cx) * cam.k, dy = H / 2 * (1 - s) + (pan18.cy - cam.cy) * cam.k;
-const lim = PAN18_LIM * Math.max(1, s);
-if(s >= ZOOM20_MIN && s <= ZOOM20_MAX && Math.abs(dx) <= lim && Math.abs(dy) <= lim){
+const touch = touching21();
+const lim = (touch ? Math.max(PAN18_LIM, Math.max(W, H) * .6) : PAN18_LIM) * Math.max(1, s);
+const sMin = touch ? TOUCH21_MIN : ZOOM20_MIN, sMax = touch ? TOUCH21_MAX : ZOOM20_MAX;
+if(s >= sMin && s <= sMax && Math.abs(dx) <= lim && Math.abs(dy) <= lim){
 rafId = 0;
 const same = Math.abs(s - 1) < 1e-9;
 if(same && !dx && !dy){ svg.style.transform = ''; }
@@ -10084,7 +10093,7 @@ svg.classList.add('mv18');
 svg.style.transform = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0)` + (same ? '' : ` scale(${s.toFixed(5)})`);
 }
 clearTimeout(settleTimer);
-clearTimeout(pan18T); pan18T = setTimeout(pan18Commit, same ? 90 : 140);
+clearTimeout(pan18T); pan18T = setTimeout(touch ? pan18Wait21 : pan18Commit, touch ? 250 : (same ? 90 : 140));
 return;
 }
 }
@@ -10289,6 +10298,16 @@ await wait(300);
 ok('軽く：止まると描き直して、拡大と will-change を消す', svg.style.transform === '' && !svg.classList.contains('mv18') && pan18 && pan18.k === cam.k);
 cam.k = cam.k * 3; render();
 ok('軽く：大きく拡大したら、すぐ描き直す', svg.style.transform === '');
+Object.assign(cam, c0); render(); await wait(300);
+pan18Commit(); pointers.set(-21, {x: 0, y: 0});
+try {
+cam.k = c0.k * 2; render();
+ok('指：触っているあいだは 2 倍に拡大しても SVG を拡大するだけ', /scale\(2/.test(svg.style.transform), svg.style.transform);
+await wait(450);
+ok('指：触ったまま止まっていても描き直さない（ガクッとしない）', /scale\(2/.test(svg.style.transform), svg.style.transform);
+} finally { pointers.delete(-21); }
+render(); await wait(350);
+ok('指：離して止まったら描き直す', svg.style.transform === '' && pan18 && pan18.k === cam.k);
 Object.assign(cam, c0); render(); await wait(300);
 }
 function init(){
